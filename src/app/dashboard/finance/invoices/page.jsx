@@ -1,8 +1,8 @@
 import { CONFIG } from 'src/global-config';
-import { InvoiceListView } from 'src/sections/invoice/view';
+import { FinanceView } from 'src/sections/finance/finance-view';
 
 export const metadata = { title: `Invoices | ${CONFIG.appName}` };
 
 export default function Page() {
-  return <InvoiceListView />;
+  return <FinanceView section="invoices" />;
 }

@@ -8,7 +8,7 @@ export default function SystemLayout({ children }) {
   const { user } = useAuthContext();
 
   return (
-    <RoleBasedGuard hasContent currentRole={user?.role} allowedRoles={[ROLES.OWNER]}>
+    <RoleBasedGuard hasContent currentRole={user?.role} allowedRoles={[ROLES.OWNER, ROLES.ADMIN]}>
       {children}
     </RoleBasedGuard>
   );

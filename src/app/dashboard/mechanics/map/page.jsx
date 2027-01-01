@@ -1,8 +1,8 @@
 import { CONFIG } from 'src/global-config';
-import { AutoAdminPlaceholderView } from 'src/sections/auto-admin';
+import { MechanicsView } from 'src/sections/mechanics/mechanics-view';
 
-export const metadata = { title: `Live mechanic map | ${CONFIG.appName}` };
+export const metadata = { title: `Mechanic coverage map | ${CONFIG.appName}` };
 
 export default function Page() {
-  return <AutoAdminPlaceholderView title="Live mechanic map" description="Real-time map for mechanics who have marked themselves available." />;
+  return <MechanicsView mode="map" />;
 }

@@ -54,8 +54,7 @@ export function useAdminTeam() {
     loadTeam();
 
     const touchLastSeen = async () => {
-      const { error: touchError } = await supabase.rpc('touch_admin_last_seen');
-      if (touchError && !cancelled) console.error(touchError);
+      try { await supabase.rpc('touch_admin_last_seen'); } catch { /* Presence is best-effort; next heartbeat retries. */ }
     };
 
     touchLastSeen();
@@ -102,6 +101,7 @@ export function useAdminTeam() {
 
   const members = team.map((member) => ({
     ...member,
+    ...(member.user_id === user?.id && { avatar_url: user.photoURL, email: user.email }),
     online: onlineIds.has(member.user_id),
   }));
 

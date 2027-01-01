@@ -19,7 +19,6 @@ const ICONS = {
 
 const ALL = [ROLES.OWNER, ROLES.ADMIN, ROLES.MODERATOR];
 const PRIVILEGED = [ROLES.OWNER, ROLES.ADMIN];
-const OWNER_ONLY = [ROLES.OWNER];
 
 export const navData = [
   {
@@ -36,7 +35,7 @@ export const navData = [
         title: 'Mechanics', path: paths.dashboard.mechanics.root, icon: ICONS.mechanics, allowedRoles: ALL,
         children: [
           { title: 'Overview', path: paths.dashboard.mechanics.overview },
-          { title: 'Live map', path: paths.dashboard.mechanics.map },
+          { title: 'Coverage map', path: paths.dashboard.mechanics.map },
           { title: 'Roster', path: paths.dashboard.mechanics.roster },
           { title: 'Team chat', path: paths.dashboard.mechanics.chat },
         ],
@@ -98,7 +97,7 @@ export const navData = [
         ],
       },
       {
-        title: 'System', path: paths.dashboard.system.integrations, icon: ICONS.system, allowedRoles: OWNER_ONLY,
+        title: 'System', path: paths.dashboard.system.integrations, icon: ICONS.system, allowedRoles: PRIVILEGED,
         children: [
           { title: 'Integrations', path: paths.dashboard.system.integrations },
           { title: 'Users & roles', path: paths.dashboard.system.usersRoles },

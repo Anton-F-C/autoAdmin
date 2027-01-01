@@ -1,8 +1,2 @@
-import { CONFIG } from 'src/global-config';
-import { AutoAdminPlaceholderView } from 'src/sections/auto-admin';
-
-export const metadata = { title: `Tickets | ${CONFIG.appName}` };
-
-export default function Page() {
-  return <AutoAdminPlaceholderView title="Tickets" description="Read and review passenger and mechanic support tickets." />;
-}
+import {MailWorkspace} from 'src/sections/admin-workspace/mail-view';
+export default function Page(){return <MailWorkspace tickets/>;}
