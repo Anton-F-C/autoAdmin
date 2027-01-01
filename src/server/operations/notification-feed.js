@@ -20,7 +20,7 @@ const recent = (at, cutoff) => timestamp(at) && Date.parse(at) >= Date.parse(cut
 async function latest(table, columns, timeField, cutoff, filter = q => q) {
   const { data, error } = await filter(supabaseAdmin.from(table).select(columns))
     .gte(timeField, cutoff).order(timeField, {ascending:false}).limit(LIMIT);
-  if (error || !Array.isArray(data)) throw new Error('Notification source unavailable');
+  if (error || !Array.isArray(data)) throw new Error('Notification source unavailable: '+table+'.'+timeField);
   return data;
 }
 
@@ -84,18 +84,20 @@ export async function feed(staff) {
   const cutoff = new Date(Date.now()-DAYS*86400000).toISOString();
   const requestFields = 'id,client_id,status,created_at,assigned_at,en_route_at,service_started_at,service_finished_at,cancelled_at';
   const requestTimes = ['created_at','assigned_at','en_route_at','service_started_at','service_finished_at','cancelled_at'];
-  const memberships = await readRows('conversation_members','conversation_id,joined_at',{key:'conversation_id',filter:q=>q.eq('user_id',staff.userId)});
+  const warnings = [];
+  const source = async (label, load) => { try { return await load(); } catch { warnings.push(label); return []; } };
+  const memberships = await source('Conversation memberships', () => readRows('conversation_members','conversation_id,joined_at',{key:'conversation_id',filter:q=>q.eq('user_id',staff.userId)}));
   const joined = new Map(memberships.map(m=>[m.conversation_id,m.joined_at]));
   const messageGroups = [];
   const conversationIds = [...joined.keys()];
   for (let i=0;i<conversationIds.length;i+=100) {
-    messageGroups.push(await latest('messages','id,conversation_id,sender_id,created_at','created_at',cutoff,q=>q.in('conversation_id',conversationIds.slice(i,i+100)).neq('sender_id',staff.userId)));
+    messageGroups.push(await source('Messages', () => latest('messages','id,conversation_id,sender_id,created_at','created_at',cutoff,q=>q.in('conversation_id',conversationIds.slice(i,i+100)).neq('sender_id',staff.userId))));
   }
   const [requestGroups,mechanicEvents,refunds,reports] = await Promise.all([
-    Promise.all(requestTimes.map(t=>latest('service_requests',requestFields,t,cutoff))),
-    latest('mechanic_request_events','id,service_request_id,mechanic_id,event_type,occurred_at','occurred_at',cutoff),
-    staff.finance ? latest('refund_cases','id,client_id,status,created_at,updated_at','updated_at',cutoff) : Promise.resolve([]),
-    latest('auto_admin_store_download_reports','platform,report_date,download_count,imported_at','imported_at',cutoff),
+    Promise.all(requestTimes.map(t=>source('Service requests · '+t,()=>latest('service_requests',requestFields,t,cutoff)))),
+    source('Mechanic events',()=>latest('mechanic_request_events','id,service_request_id,mechanic_id,event_type,occurred_at','occurred_at',cutoff)),
+    staff.finance ? source('Refunds',()=>latest('refund_cases','id,client_id,status,created_at,updated_at','updated_at',cutoff)) : Promise.resolve([]),
+    source('Store download reports',()=>latest('auto_admin_store_download_reports','platform,report_date,download_count,imported_at','imported_at',cutoff)),
   ]);
   const requests = [...new Map(requestGroups.flat().map(r=>[r.id,r])).values()];
   const messages = messageGroups.flat().filter(m=>joined.has(m.conversation_id) && (!joined.get(m.conversation_id)||Date.parse(m.created_at)>=Date.parse(joined.get(m.conversation_id))));
@@ -114,5 +116,5 @@ export async function feed(staff) {
     }));
   }
   const byId = new Map(states.map(s=>[s.event_id,s]));
-  return items.map(i=>({...i,read:!!byId.get(i.id)?.read_at,archived:!!byId.get(i.id)?.archived_at}));
+  return {items:items.map(i=>({...i,read:!!byId.get(i.id)?.read_at,archived:!!byId.get(i.id)?.archived_at})),warnings:[...new Set(warnings)]};
 }

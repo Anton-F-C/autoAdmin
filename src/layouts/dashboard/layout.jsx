@@ -41,7 +41,10 @@ export function DashboardLayout({ sx, cssVars, children, slotProps, layoutQuery 
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
-  const navData = slotProps?.nav?.data ?? dashboardNavData;
+  const sourceNav = slotProps?.nav?.data ?? dashboardNavData;
+  const visible = item => !item.allowedRoles || item.allowedRoles.includes(user?.role);
+  const filterItems = items => items.filter(visible).map(item => item.children ? {...item,children:filterItems(item.children)} : item);
+  const navData = sourceNav.map(group => ({...group,items:filterItems(group.items)})).filter(group => group.items.length);
 
   const isNavMini = settings.state.navLayout === 'mini';
   const isNavHorizontal = settings.state.navLayout === 'horizontal';

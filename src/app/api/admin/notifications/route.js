@@ -8,8 +8,8 @@ export const runtime = 'nodejs';
 export async function GET(request) {
   const staff = await requireStaff(request);
   if (staff.response) return staff.response;
-  try { return reply({items:await feed(staff),windowDays:30}); }
-  catch { return reply({error:'Notifications unavailable. Verify the AutoAdmin migration and source access.'},503); }
+  try { return reply({...await feed(staff),windowDays:30}); }
+  catch (error) { const source = /^Notification source unavailable: [a-z_]+\.[a-z_]+$/.test(error?.message) ? error.message : 'Notifications temporarily unavailable. Check source access and connectivity.'; return reply({error:source},503); }
 }
 
 export async function PATCH(request) {
@@ -20,7 +20,7 @@ export async function PATCH(request) {
     if (body.length > 26000) return reply({error:'Request too large.'},413);
     const {action,ids} = JSON.parse(body);
     if (!['read','archive','restore'].includes(action)||!Array.isArray(ids)||!ids.length||ids.length>100||ids.some(id=>typeof id!=='string'||!id.length||id.length>240)) return reply({error:'Invalid notification action.'},400);
-    const allowed = new Set((await feed(staff)).map(i=>i.id));
+    const allowed = new Set((await feed(staff)).items.map(i=>i.id));
     if (ids.some(id=>!allowed.has(id))) return reply({error:'Notification list changed. Refresh and try again.'},409);
     const now = new Date().toISOString();
     const values = [...new Set(ids)].map(event_id=>({

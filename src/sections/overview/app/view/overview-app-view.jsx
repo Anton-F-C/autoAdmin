@@ -9,13 +9,12 @@ import { hasPermission, PERMISSIONS } from 'src/auth/roles';
 import { GrowthCharts } from 'src/sections/analytics/growth-charts';
 import { StoreMetrics } from 'src/sections/analytics/store-metrics';
 import { staffFetcher } from 'src/sections/analytics/staff-fetch';
-import { AppAreaInstalled } from '../app-area-installed';
+import { FinanceRevenueChart } from 'src/sections/finance/finance-revenue-chart';
 
 export function OverviewAppView() {
   const {user} = useAuthContext();
   const {data,error,isLoading} = useSWR(user?.id?['/api/mechanics/records',user.id,user.role]:null,staffFetcher,{refreshInterval:60000});
   const rated = error ? [] : (data?.records ?? []).filter(r=>r.ratingCount>0 && Number.isFinite(r.rating)).sort((a,b)=>b.rating-a.rating||b.ratingCount-a.ratingCount).slice(0,5);
-  const year = new Date().getFullYear();
   return <DashboardContent maxWidth="xl"><Stack spacing={3}>
     <StoreMetrics/>
     <GrowthCharts scope="home"/>
@@ -26,7 +25,7 @@ export function OverviewAppView() {
         {!rated.length && <Typography color="text.secondary">{isLoading?'Loading ratings…':error?'Ratings unavailable.':'No recorded mechanic ratings yet.'}</Typography>}
       </CardContent></Card></Grid>
       {hasPermission(user?.role,PERMISSIONS.VIEW_FINANCE) && <Grid size={{xs:12,md:8}}>
-        <AppAreaInstalled title="Revenue overview" subheader="Gross revenue vs refunds · awaiting verified financial data" currency="GMD" unavailable chart={{years:Array.from({length:Math.max(1,year-2026+1)},(_,i)=>String(2026+i)),series:[]}}/>
+        <FinanceRevenueChart height={320}/>
       </Grid>}
     </Grid>
   </Stack></DashboardContent>;

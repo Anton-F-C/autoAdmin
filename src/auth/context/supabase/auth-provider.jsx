@@ -49,7 +49,9 @@ export function AuthProvider({ children }) {
 
       const { data: profile, error: profileError } = await supabase
         .from('admin_profiles')
-        .select('user_id,email,display_name,avatar_url,role,is_active,last_seen_at,created_at,updated_at')
+        .select(
+          'user_id,email,display_name,avatar_url,phone,role,is_active,last_seen_at,created_at,updated_at'
+        )
         .eq('user_id', session.user.id)
         .maybeSingle();
 

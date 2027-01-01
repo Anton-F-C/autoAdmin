@@ -24,7 +24,7 @@ export function StoreMetrics({details=false}) {
         <Typography variant="subtitle2">{title}</Typography>
         <Typography variant="h3" sx={{my:1}}>{value?.available?formatted(value.total):'—'}</Typography>
         <Typography color="text.secondary" variant="caption">{isLoading?'Checking sources…':value?.available?'Reported by stores':'Store metric unavailable'}</Typography>
-        {details && <Stack direction="row" justifyContent="space-between" sx={{mt:2}}><Typography variant="body2">iOS: {value?.available?formatted(value.apple):'—'}</Typography><Typography variant="body2">Android: {value?.available?formatted(value.google):'—'}</Typography></Stack>}
+        {details && <Stack direction="row" sx={{justifyContent:"space-between",mt:2}}><Typography variant="body2">iOS: {value?.available?formatted(value.apple):'—'}</Typography><Typography variant="body2">Android: {value?.available?formatted(value.google):'—'}</Typography></Stack>}
       </CardContent></Card></Grid>;
     })}</Grid>
     <Grid container spacing={3}>
@@ -33,8 +33,8 @@ export function StoreMetrics({details=false}) {
           <Card sx={{height:'100%'}}><CardHeader title="Installed audience" subheader="iOS vs Android"/><CardContent><Typography color="text.secondary">{available?'No installs reported.':'The platform distribution will appear once comparable store reports are retrieved.'}</Typography></CardContent></Card>}
       </Grid>
       <Grid size={{xs:12,md:6}}><Card sx={{height:'100%'}}><CardHeader title="Store report sources"/><CardContent><Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}><Typography>Apple App Store</Typography><Chip size="small" label={isLoading?'Checking…':integrations?.apple?.status==='api-verified'?'API verified':'Unavailable'} color={integrations?.apple?.status==='api-verified'?'success':'default'}/></Stack>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}><Typography>Google Play</Typography><Chip size="small" label={isLoading?'Checking…':integrations?.google?.status==='report-access-verified'?'Report access verified':integrations?.google?.status==='configured-report-access-unverified'?'Configured; access unverified':'Unavailable'} color={integrations?.google?.status==='report-access-verified'?'success':'default'}/></Stack>
+        <Stack direction="row" sx={{justifyContent:"space-between",alignItems:"center",gap:1}}><Typography>Apple App Store</Typography><Chip size="small" label={isLoading?'Checking…':integrations?.apple?.status==='api-verified'?'API verified':'Unavailable'} color={integrations?.apple?.status==='api-verified'?'success':'default'}/></Stack>
+        <Stack direction="row" sx={{justifyContent:"space-between",alignItems:"center",gap:1}}><Typography>Google Play</Typography><Chip size="small" label={isLoading?'Checking…':integrations?.google?.status==='report-access-verified'?'Report access verified':integrations?.google?.status==='configured-report-access-unverified'?'Configured; access unverified':'Unavailable'} color={integrations?.google?.status==='report-access-verified'?'success':'default'}/></Stack>
         <Typography variant="caption" color="text.secondary">A verified connection does not mean analytics reports have been imported.</Typography>
       </Stack></CardContent></Card></Grid>
     </Grid>

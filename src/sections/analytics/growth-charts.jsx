@@ -64,7 +64,7 @@ function TrendCard({group, result, granularity, scope, loading, error}) {
       {loading && <LinearProgress/>}
       {error && <Alert severity="error">{error.message}</Alert>}
       {!loading && !error && result && <>
-        <Stack direction="row" flexWrap="wrap" gap={1} sx={{mb:1}}>
+        <Stack direction="row" sx={{flexWrap:"wrap",gap:1,mb:1}}>
           {data.map((s,i)=><Chip key={s.name} label={s.name} variant={hidden.includes(s.name)?'outlined':'filled'} onClick={()=>setHidden(h=>h.includes(s.name)?h.filter(n=>n!==s.name):[...h,s.name])}
             aria-pressed={!hidden.includes(s.name)} icon={<Box component="span" sx={{width:10,height:10,borderRadius:'50%',bgcolor:colors[i%colors.length],ml:1}}/>}/>)}
         </Stack>
@@ -86,7 +86,7 @@ export function GrowthCharts({scope='home'}) {
   const params = new URLSearchParams({scope,granularity,zone,...(date?{date}:{})});
   const {data,error,isLoading} = useSWR(user?.id?[`/api/analytics/growth?${params}`,user.id,user.role]:null,staffFetcher,{refreshInterval:60000,revalidateOnFocus:true});
   return <Stack spacing={2}>
-    <Card><CardContent><Stack direction={{xs:'column',sm:'row'}} alignItems={{xs:'stretch',sm:'center'}} flexWrap="wrap" gap={2}>
+    <Card><CardContent><Stack direction={{xs:'column',sm:'row'}} sx={{alignItems:{xs:"stretch",sm:"center"},flexWrap:"wrap",gap:2}}>
       <Box sx={{flexGrow:1}}><Typography variant="h6">Historical trends</Typography><Typography variant="caption" color="text.secondary">{ranges[granularity]}</Typography></Box>
       <TextField select label="Interval" size="small" value={granularity} onChange={e=>setGranularity(e.target.value)} sx={{minWidth:120}}>
         {GRANULARITIES.map(v=><MenuItem key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</MenuItem>)}
