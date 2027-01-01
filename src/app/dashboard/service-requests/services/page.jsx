@@ -1,8 +1,4 @@
 import { CONFIG } from 'src/global-config';
-import { AutoAdminPlaceholderView } from 'src/sections/auto-admin';
-
+import { OperationsView } from 'src/sections/operations/operations-view';
 export const metadata = { title: `Services | ${CONFIG.appName}` };
-
-export default function Page() {
-  return <AutoAdminPlaceholderView title="Services" description="Manage the active service catalog. Retired services will be archived rather than hard-deleted." />;
-}
+export default function Page() { return <OperationsView section="service-requests" mode="services" />; }

@@ -1,8 +1,4 @@
 import { CONFIG } from 'src/global-config';
-import { AutoAdminPlaceholderView } from 'src/sections/auto-admin';
-
+import { OperationsView } from 'src/sections/operations/operations-view';
 export const metadata = { title: `Passenger roster | ${CONFIG.appName}` };
-
-export default function Page() {
-  return <AutoAdminPlaceholderView title="Passenger roster" description="Filter passengers by name, tenure, request count, activity, and account status." />;
-}
+export default function Page() { return <OperationsView section="passengers" mode="roster" />; }

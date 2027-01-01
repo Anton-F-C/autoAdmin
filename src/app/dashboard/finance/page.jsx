@@ -1,8 +1,8 @@
 import { CONFIG } from 'src/global-config';
-import { OverviewBankingView } from 'src/sections/overview/banking/view';
+import { FinanceView } from 'src/sections/finance/finance-view';
 
 export const metadata = { title: `Finance | ${CONFIG.appName}` };
 
 export default function Page() {
-  return <OverviewBankingView />;
+  return <FinanceView section="overview" />;
 }

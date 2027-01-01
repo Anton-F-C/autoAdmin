@@ -12,98 +12,26 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { fCurrency } from 'src/utils/format-number';
+import { makeBuckets, localDay } from 'src/utils/analytics/growth';
 
 import { Chart, useChart, ChartSelect } from 'src/components/chart';
 
 // ----------------------------------------------------------------------
 
-const GRANULARITIES = ['Hour', 'Day', 'Week', 'Month', 'Year'];
+const GRANULARITIES = ['Hour', 'Day', 'Week', 'Month', 'Quarter', 'Year'];
 
-const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
-
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-// ----------------------------------------------------------------------
-
-function formatDate(date) {
-  return new Intl.DateTimeFormat('en-US', {
-    month: '2-digit',
-    day: '2-digit',
-    year: 'numeric',
-  }).format(date);
+function getDefaultCategories(granularity, selectedYear, timeZone) {
+  const today = localDay(Date.now(), timeZone);
+  const date = granularity === 'Year' || String(selectedYear) === today.slice(0, 4) ? today : `${selectedYear}-12-31`;
+  try {
+    return makeBuckets({ granularity: granularity.toLowerCase(), date, zone: timeZone }).windows.map(w=>w.label);
+  } catch { return []; }
 }
 
 // ----------------------------------------------------------------------
 
-function getWeekRanges(year) {
-  const today = new Date();
-  const selectedYear = Number(year);
-
-  const start =
-    selectedYear === today.getFullYear()
-      ? new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      : new Date(selectedYear, 0, 1);
-
-  const endOfYear = new Date(selectedYear, 11, 31);
-
-  const ranges = [];
-
-  let current = new Date(start);
-
-  while (current <= endOfYear) {
-    const rangeStart = new Date(current);
-
-    const rangeEnd = new Date(current);
-    rangeEnd.setDate(rangeEnd.getDate() + 6);
-
-    if (rangeEnd > endOfYear) {
-      rangeEnd.setTime(endOfYear.getTime());
-    }
-
-    ranges.push(`${formatDate(rangeStart)} – ${formatDate(rangeEnd)}`);
-
-    current.setDate(current.getDate() + 7);
-  }
-
-  return ranges;
-}
-
-// ----------------------------------------------------------------------
-
-function getDefaultCategories(granularity, selectedYear) {
-  const currentYear = new Date().getFullYear();
-
-  switch (granularity) {
-    case 'Hour':
-      return HOURS;
-
-    case 'Day':
-      return DAYS;
-
-    case 'Week':
-      return getWeekRanges(selectedYear);
-
-    case 'Month':
-      return MONTHS;
-
-    case 'Year':
-      return Array.from(
-        {
-          length: Math.max(currentYear - 2026 + 1, 1),
-        },
-        (_, index) => String(2026 + index)
-      );
-
-    default:
-      return MONTHS;
-  }
-}
-
-// ----------------------------------------------------------------------
-
-export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
+export function AppAreaInstalled({ title, subheader, chart, sx, height = 320, currency, unavailable = false, ...other }) {
+  const formatMoney = (value) => unavailable ? "—" : currency ? new Intl.NumberFormat("en", { style: "currency", currency }).format(value) : fCurrency(value);
   const currentYear = String(new Date().getFullYear());
 
   const [selectedYear, setSelectedYear] = useState(currentYear);
@@ -139,8 +67,8 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
       return selectedData.categories;
     }
 
-    return getDefaultCategories(granularity, selectedYear);
-  }, [selectedData, granularity, selectedYear]);
+    return getDefaultCategories(granularity, selectedYear, timeZone);
+  }, [selectedData, granularity, selectedYear, timeZone]);
 
   const revenueData = useMemo(() => {
     if (selectedData?.revenue?.length === categories.length) {
@@ -213,7 +141,7 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
 
     yaxis: {
       labels: {
-        formatter: (value) => fCurrency(value),
+        formatter: (value) => formatMoney(value),
       },
     },
 
@@ -226,7 +154,7 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
         },
       },
       y: {
-        formatter: (value) => fCurrency(value),
+        formatter: (value) => formatMoney(value),
       },
     },
 
@@ -255,7 +183,7 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
       />
 
       <Stack spacing={2} sx={{ px: 3 }}>
-        <ToggleButtonGroup exclusive size="small" value={granularity} onChange={handleGranularity}>
+        <ToggleButtonGroup exclusive size="small" value={granularity} onChange={handleGranularity} sx={{flexWrap:"wrap"}}>
           {GRANULARITIES.map((item) => (
             <ToggleButton key={item} value={item}>
               {item}
@@ -273,13 +201,13 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
             <Stack>
               <Typography variant="subtitle1">Gross revenue</Typography>
 
-              <Typography variant="h5">{fCurrency(totalRevenue)}</Typography>
+              <Typography variant="h5">{formatMoney(totalRevenue)}</Typography>
             </Stack>
 
             <Stack>
               <Typography variant="subtitle1">Refunds</Typography>
 
-              <Typography variant="h5">{fCurrency(totalRefunds)}</Typography>
+              <Typography variant="h5">{formatMoney(totalRefunds)}</Typography>
             </Stack>
           </Stack>
 
@@ -314,7 +242,7 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
       <Chart
         key={`${selectedYear}-${granularity}`}
         type="line"
-        series={visibleSeries}
+        series={unavailable ? [] : visibleSeries}
         options={chartOptions}
         slotProps={{
           loading: {
@@ -325,7 +253,7 @@ export function AppAreaInstalled({ title, subheader, chart, sx, ...other }) {
           pl: 1,
           py: 2.5,
           pr: 2.5,
-          height: 320,
+          height,
         }}
       />
     </Card>

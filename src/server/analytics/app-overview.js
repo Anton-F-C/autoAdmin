@@ -2,85 +2,28 @@ import 'server-only';
 
 import { testModemPayConnection } from 'src/server/modempay/modempay';
 import { testAppleConnection } from 'src/server/apple/apple-analytics';
-import { getGooglePlayPackageName, testGoogleConnection } from 'src/server/google/google-play';
+import { testGoogleConnection } from 'src/server/google/google-play';
 
-// ----------------------------------------------------------------------
-
-function safeError(error) {
-  return {
-    message: error instanceof Error ? error.message : 'Unknown error',
-  };
-}
-
-// ----------------------------------------------------------------------
-
-export async function getAppOverview() {
-  const [appleResult, googleResult, modemPayResult] = await Promise.allSettled([
+export async function getAppOverview({ includeFinance = false } = {}) {
+  const [apple, google, modemPay] = await Promise.allSettled([
     testAppleConnection(),
     testGoogleConnection(),
-    testModemPayConnection(),
+    includeFinance ? testModemPayConnection() : Promise.resolve(null),
   ]);
-
-  const apple =
-    appleResult.status === 'fulfilled'
-      ? {
-          status: 'connected',
-          ...appleResult.value,
-        }
-      : {
-          status: 'error',
-          error: safeError(appleResult.reason),
-        };
-
-  const google =
-    googleResult.status === 'fulfilled'
-      ? {
-          status: 'connected',
-          ...googleResult.value,
-        }
-      : {
-          status: 'error',
-          packageName: getGooglePlayPackageName(),
-          error: safeError(googleResult.reason),
-        };
-
-  const modemPay =
-    modemPayResult.status === 'fulfilled'
-      ? {
-          status: 'connected',
-          ...modemPayResult.value,
-        }
-      : {
-          status: 'error',
-          error: safeError(modemPayResult.reason),
-        };
-
+  const googleStatus = google.status !== 'fulfilled' ? 'error'
+    : google.value.bucketAccessible ? 'report-access-verified' : 'configured-report-access-unverified';
+  // Return only safe diagnostic states, not service account IDs or provider error bodies.
   return {
     integrations: {
-      apple,
-      google,
-      modemPay,
+      apple: { status: apple.status === 'fulfilled' ? 'api-verified' : 'error' },
+      google: { status: googleStatus },
+      ...(includeFinance ? { modemPay:{ status:modemPay.status === 'fulfilled' && modemPay.value?.configured ? 'configured' : 'error' } } : {}),
     },
-
+    // The reporting integrations do not yet retrieve or normalize store metrics.
     appMetrics: {
-      activeUsers: {
-        total: 0,
-        apple: 0,
-        google: 0,
-        available: false,
-      },
-      installed: {
-        total: 0,
-        apple: 0,
-        google: 0,
-        available: false,
-      },
-      downloads: {
-        total: 0,
-        apple: 0,
-        google: 0,
-        available: false,
-      },
+      activeUsers: { total:null, apple:null, google:null, available:false },
+      installed: { total:null, apple:null, google:null, available:false },
+      downloads: { total:null, apple:null, google:null, available:false },
     },
   };
 }

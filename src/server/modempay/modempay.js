@@ -79,3 +79,7 @@ export async function testModemPayConnection() {
     webhookConfigured: Boolean(webhookSecret),
   };
 }
+
+export async function listModemPayTransactions() {
+  return modemPayFetch('/v1/transactions');
+}

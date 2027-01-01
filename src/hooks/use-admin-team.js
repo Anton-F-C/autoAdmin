@@ -102,6 +102,7 @@ export function useAdminTeam() {
 
   const members = team.map((member) => ({
     ...member,
+    ...(member.user_id === user?.id && { avatar_url: user.photoURL, email: user.email }),
     online: onlineIds.has(member.user_id),
   }));
 

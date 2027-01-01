@@ -36,7 +36,7 @@ export const navData = [
         title: 'Mechanics', path: paths.dashboard.mechanics.root, icon: ICONS.mechanics, allowedRoles: ALL,
         children: [
           { title: 'Overview', path: paths.dashboard.mechanics.overview },
-          { title: 'Live map', path: paths.dashboard.mechanics.map },
+          { title: 'Coverage map', path: paths.dashboard.mechanics.map },
           { title: 'Roster', path: paths.dashboard.mechanics.roster },
           { title: 'Team chat', path: paths.dashboard.mechanics.chat },
         ],
